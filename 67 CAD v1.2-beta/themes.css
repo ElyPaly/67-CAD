@@ -1,0 +1,134 @@
+/* ================= ОБЩИЕ СТИЛИ ЛЕНДИНГА ================= */
+body.landing-body {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.landing-page { 
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; 
+    background: var(--bg-dark); z-index: 0; 
+}
+.landing-page::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.12) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px; background-position: 0 0;
+}
+body:not(.light-theme):not(.blue-theme):not(.green-theme) .landing-page::before {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
+.landing-content { position: relative; z-index: 1; text-align: center; padding: 20px; }
+
+.landing-subtitle {
+    font-size: 18px;
+    color: #888;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+}
+
+.landing-cta {
+    display: inline-block;
+    padding: 16px 40px;
+    font-size: 17px;
+    font-weight: bold;
+    background: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+}
+.landing-cta:hover {
+    background: #388e3c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+}
+.landing-cta:active {
+    transform: translateY(0);
+}
+
+/* ================= СНЕГОПАД ================= */
+#snow-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; display: none;
+}
+body.snow-theme #snow-container { display: block; }
+
+.snowflake {
+    position: absolute; top: -10px; color: #fff; font-size: 1.2em; user-select: none;
+    animation: fall linear infinite;
+    transition: color 0.3s;
+}
+
+body.light-theme .snowflake {
+    color: #4fc3f7;
+    text-shadow: 0 0 5px rgba(79, 195, 247, 0.5);
+}
+
+@keyframes fall {
+    0% { transform: translateY(-10px) translateX(0); opacity: 1; }
+    100% { transform: translateY(100vh) translateX(50px); opacity: 0.2; }
+}
+
+/* ================= АНИМАЦИИ ЛОГОТИПА ================= */
+@keyframes bob-6 { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+@keyframes bob-7 { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
+
+.landing-logo { color: #6a9ec4; text-shadow: none; transition: color 0.3s; font-size: 72px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
+body.light-theme .landing-logo { color: #3a6ea5; }
+body.blue-theme .landing-logo { color: #6a9ec4; }
+body.green-theme .landing-logo { color: #7aa87a; }
+
+.digit-wrap { display: inline-block; will-change: transform; letter-spacing: normal; }
+.digit-wrap-6 { animation: bob-6 1.2s ease-in-out infinite; }
+.digit-wrap-7 { animation: bob-7 1.2s ease-in-out infinite; }
+
+.digit { display: inline-block; will-change: color, text-shadow; transition: color 0.3s, text-shadow 0.3s; }
+
+/* ================= КНОПКИ В ПРАВОМ ВЕРХНЕМ УГЛУ ================= */
+.theme-switcher { position: fixed; top: 15px; right: 15px; display: flex; gap: 8px; z-index: 10; align-items: center; }
+.theme-dot {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    position: relative;
+}
+.theme-dot:hover { transform: scale(1.15); }
+.theme-dot.active { border-color: #4CAF50; box-shadow: 0 0 12px rgba(76,175,80,0.7); }
+.theme-dot::after {
+    content: attr(data-title); position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: #888; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+.theme-dot:hover::after { opacity: 1; }
+
+.logo-mode-btn, .snow-mode-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid #444;
+    background: var(--btn-dark); color: #fff; cursor: pointer; font-size: 15px; font-weight: bold; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    position: relative;
+}
+.logo-mode-btn:hover, .snow-mode-btn:hover { transform: scale(1.15); }
+
+.logo-mode-btn::after, .snow-mode-btn::after {
+    content: attr(data-title); position: absolute; bottom: -20px; right: 0;
+    font-size: 10px; color: #888; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+.logo-mode-btn:hover::after, .snow-mode-btn:hover::after { opacity: 1; }
+
+body.light-theme .logo-mode-btn, body.light-theme .snow-mode-btn { background: var(--btn-light); color: var(--text-light); border-color: var(--border-light); }
+body.blue-theme .logo-mode-btn, body.blue-theme .snow-mode-btn { background: #14304d; color: #cfe8ff; border-color: #1e3a5f; }
+body.green-theme .logo-mode-btn, body.green-theme .snow-mode-btn { background: #143814; color: #c8ffc8; border-color: #1e4a1e; }
+
+/* ================= ПОДВАЛ ================= */
+.landing-meta {
+    position: fixed; bottom: 15px; left: 0; right: 0; text-align: center; font-size: 12px;
+    color: #888; letter-spacing: 0.5px; z-index: 10;
+}
+body.light-theme .landing-meta { color: #777; }
+.landing-meta a { color: #4CAF50; text-decoration: none; }
+.landing-meta a:hover { text-decoration: underline; }
+body.blue-theme .landing-meta a { color: #6a9ec4; }
+body.green-theme .landing-meta a { color: #7aa87a; }
+body:not(.light-theme):not(.blue-theme):not(.green-theme) .landing-meta a { color: #6a9ec4; }

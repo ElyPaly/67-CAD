@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>67 CAD — Редактор v1.2-beta</title>
+    <link rel="icon" type="image/png" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <button id="toggleSidebar" class="toggle-btn">◀</button>
+    <button id="btnSettings" class="settings-btn" title="Настройки">⚙</button>
+
+    <div id="settingsPanel" class="settings-panel">
+        <div class="settings-header">
+            <h3>Настройки</h3>
+            <button id="btnCloseSettings" class="close-btn">✕</button>
+        </div>
+        <div class="settings-body">
+            <div class="settings-group">
+                <h4>Отображение</h4>
+                <button class="btn" id="btnGrid" style="border-left:4px solid var(--accent);">Сетка: ВКЛ</button>
+                <button class="btn" id="btnSnap" style="border-left:4px solid var(--accent);">Привязка к сетке: ВКЛ</button>
+                <button class="btn btn-theme" id="btnTheme">Сменить тему</button>
+            </div>
+            <div class="settings-group">
+                <h4>Инструменты</h4>
+                <label class="settings-label">Толщина пера: <span id="penWidthVal">2</span></label>
+                <input type="range" id="penWidth" min="1" max="20" value="2" style="width:100%;">
+                <label class="settings-label">Цвет пера</label>
+                <input type="color" id="penColor" value="#333333" style="width:100%;height:32px;border:none;background:none;cursor:pointer;">
+            </div>
+            <div class="settings-group">
+                <h4>Файл</h4>
+                <label class="settings-label">Имя файла</label>
+                <input type="text" id="exportFilename" class="filter-input" placeholder="67cad" style="margin-bottom:10px;">
+                <button class="btn btn-save" id="btnSave">Сохранить PNG (3x)</button>
+                <button class="btn btn-export" id="btnExport">Экспорт (JSON)</button>
+                <button class="btn btn-import" id="btnImport">Импорт (JSON)</button>
+                <input type="file" id="fileInput" accept=".json" style="display:none">
+                <button class="btn btn-danger" id="btnClear">Очистить холст</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <h2>67 CAD <span style="font-size:12px;color:#888;font-weight:normal;margin-left:5px;">v1.2-beta</span></h2>
+        </div>
+
+        <div class="tool-section">
+            <h3 class="section-title mode-title">Режим</h3>
+            <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">
+                <button class="btn mode-btn" id="modeMove">Редактор</button>
+                <button class="btn mode-btn" id="modeDraw" style="font-size:11px;padding:6px 2px;">Трассировка</button>
+                <button class="btn mode-btn" id="modePen">Перо</button>
+                <button class="btn mode-btn delete-btn" id="modeDelete">Удаление</button>
+            </div>
+        </div>
+
+        <div class="lib-tabs" style="display: flex; flex-wrap: wrap; gap: 4px;">
+            <button class="lib-tab active" data-lib="electronics" style="flex: 1 0 100%;">Электроника</button>
+            <button class="lib-tab" data-lib="shapes" style="flex: 1;">Фигуры</button>
+            <button class="lib-tab" data-lib="network" style="flex: 1;">Сеть</button>
+            <button class="lib-tab" data-lib="db" style="flex: 1;">База данных</button>
+        </div>
+
+        <!-- ЭЛЕКТРОНИКА -->
+        <div class="lib-content" data-lib-content="electronics">
+            <div class="tool-section">
+                <input type="text" id="compFilter" class="filter-input" placeholder="Фильтр компонентов...">
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Программируемые контроллеры <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="arduino">Arduino Uno R3</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Другие платы и модули <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="tp4056">TP4056 (Зарядка)</button>
+                    <button class="btn btn-add" data-type="arc_generator">Генератор дуги</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Источники питания <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="battery_box">Батарейный отсек</button>
+                    <button class="btn btn-add" data-type="plug">Штепсельная вилка</button>
+                    <button class="btn btn-add" id="btnAddVcc">+ Шина VCC</button>
+                    <button class="btn btn-add" id="btnAddGnd">+ Шина GND</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Индикаторы <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="display">Индикатор 3461BS</button>
+					<button class="btn btn-add" data-type="led">Светодиод</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Пассивные элементы <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="resistor">Резистор</button>
+                    <button class="btn btn-add" data-type="cap_ceramic">Конденсатор (керамика)</button>
+                    <button class="btn btn-add" data-type="cap_electrolytic">Конденсатор (электролит)</button>
+                    <button class="btn btn-add" data-type="speaker">Динамик</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Полупроводники <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="transistor_pnp">Транзистор PNP</button>
+                    <button class="btn btn-add" data-type="transistor_npn">Транзистор NPN</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Коммутация и узлы <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="button">Кнопка (2 контакта)</button>
+                    <button class="btn btn-add" data-type="button_4pin">Кнопка (4 контакта)</button>
+                    <button class="btn btn-add" data-type="toggle_switch">Тумблер</button>
+                    <button class="btn btn-add" data-type="jumper">Перемычка</button>
+                    <button class="btn btn-add" id="btnAddJunction">+ Узел (Точка)</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Прочее <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="note">Записка</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Цвет провода <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <div class="color-palette" id="colorPalette"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ФИГУРЫ -->
+        <div class="lib-content" data-lib-content="shapes" style="display:none">
+            <div class="tool-section">
+                <h3 class="section-title">Базовые фигуры <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="shape" data-shape="rect">Прямоугольник</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="circle">Круг / Эллипс</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="triangle">Треугольник</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="diamond">Ромб</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="pentagon">Пятиугольник</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="hexagon">Шестиугольник</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="star">Звезда</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Специальные <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="shape" data-shape="parallelogram">Параллелограмм</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="cylinder">Цилиндр (БД)</button>
+                    <button class="btn btn-add" data-type="text">Текст</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Линии <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="shape" data-shape="line">Линия</button>
+                    <button class="btn btn-add" data-type="shape" data-shape="arrow">Стрелка</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Стиль фигуры <span class="toggle-icon">▼</span></h3>
+                <div class="section-content shape-style-panel">
+                    <div class="shape-preview" id="shapePreview"></div>
+                    <div class="style-row">
+                        <label>Обводка</label>
+                        <input type="color" id="shapeStroke" value="#00BCD4">
+                    </div>
+                    <div class="style-row">
+                        <label>Толщина <span id="shapeStrokeVal">2</span></label>
+                        <input type="range" id="shapeStrokeWidth" min="1" max="10" value="2">
+                    </div>
+                    <div class="style-row">
+                        <label><input type="checkbox" id="shapeDash"> Пунктир</label>
+                    </div>
+                    <div class="style-row">
+                        <label>Заливка</label>
+                        <input type="color" id="shapeFill" value="#00bcd4">
+                    </div>
+                    <div class="style-row">
+                        <label><input type="checkbox" id="shapeFillOn"> Включить заливку</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЕТЬ -->
+        <div class="lib-content" data-lib-content="network" style="display:none">
+            <div class="tool-section">
+                <h3 class="section-title">Устройства <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="router">Маршрутизатор (Router)</button>
+                    <button class="btn btn-add" data-type="access_switch">Коммутатор (Switch)</button>
+                    <button class="btn btn-add" data-type="dc_switch">Коммутатор ЦОД (DC Leaf)</button>
+                    <button class="btn btn-add" data-type="hub">Концентратор (Hub)</button>
+                    <button class="btn btn-add" data-type="access_point">Точка доступа (AP)</button>
+                    <button class="btn btn-add" data-type="firewall">Межсетевой экран (NGFW)</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Конечные устройства <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="pc">Компьютер</button>
+                    <button class="btn btn-add" data-type="laptop">Ноутбук</button>
+                    <button class="btn btn-add" data-type="server">Сервер</button>
+                    <button class="btn btn-add" data-type="printer">Принтер</button>
+                    <button class="btn btn-add" data-type="ip_phone">IP-телефон</button>
+                    <button class="btn btn-add" data-type="camera">IP-камера</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Сеть <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="wan">WAN</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Тип кабеля <span class="toggle-icon">▼</span></h3>
+                <div class="section-content" id="cableTypes">
+                    <button class="btn cable-btn active" data-cable="utp">
+                        <span class="cable-swatch" style="background:#4a7c59;"></span> Витая пара (UTP)
+                    </button>
+                    <button class="btn cable-btn" data-cable="stp">
+                        <span class="cable-swatch" style="background:#2e7d32;border:1px dashed #fff;"></span> Экранированная (STP)
+                    </button>
+                    <button class="btn cable-btn" data-cable="fiber">
+                        <span class="cable-swatch" style="background:#e6c229;"></span> Оптоволокно
+                    </button>
+                    <button class="btn cable-btn" data-cable="console">
+                        <span class="cable-swatch" style="background:#3a5ba0;"></span> Консольный
+                    </button>
+                    <button class="btn cable-btn" data-cable="serial">
+                        <span class="cable-swatch" style="background:#b33a3a;"></span> Serial (DCE/DTE)
+                    </button>
+                    <button class="btn cable-btn" data-cable="crossover">
+                        <span class="cable-swatch" style="background:#8e44ad;"></span> Кроссовер
+                    </button>
+                    <button class="btn cable-btn" data-cable="null">
+                        <span class="cable-swatch" style="background:#777;"></span> Без стиля
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- БАЗА ДАННЫХ -->
+        <div class="lib-content" data-lib-content="db" style="display:none">
+            <div class="tool-section">
+                <h3 class="section-title">Таблицы <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="db_table">Таблица</button>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Связи <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <button class="btn btn-add" data-type="db_rel" data-rel="1:1">Связь 1:1</button>
+                    <button class="btn btn-add" data-type="db_rel" data-rel="1:N">Связь 1:N</button>
+                    <button class="btn btn-add" data-type="db_rel" data-rel="N:M">Связь N:M</button>
+                </div>
+                <p class="hint-text">Создайте связь, затем в режиме «Трассировка» соедините таблицу и маркер связи.</p>
+            </div>
+            <div class="tool-section">
+                <h3 class="section-title">Цвет линии связи <span class="toggle-icon">▼</span></h3>
+                <div class="section-content">
+                    <div class="color-palette color-palette-clone" data-palette="db"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div id="dbEditorPanel" class="db-editor-panel">
+        <div class="settings-header">
+            <h3>Редактирование таблицы</h3>
+            <button id="dbCloseBtn" class="close-btn">✕</button>
+        </div>
+        <div class="db-body"></div>
+    </div>
+
+    <div id="netEditorPanel" class="db-editor-panel">
+        <div class="settings-header">
+            <h3>Настройка сетевого устройства</h3>
+            <button id="netCloseBtn" class="close-btn">✕</button>
+        </div>
+        <div class="net-body" style="flex:1;display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <div id="deviceEditorPanel" class="device-editor-panel">
+        <div class="settings-header">
+            <h3>Редактирование устройства</h3>
+            <button id="devCloseBtn" class="close-btn">✕</button>
+        </div>
+        <div class="device-body"></div>
+    </div>
+
+    <main class="canvas-container" id="canvasContainer">
+        <canvas id="editorCanvas"></canvas>
+        <input type="text" id="resistorInput" class="floating-input">
+        <div id="dropHint" class="drop-hint">Отпустите, чтобы добавить картинку</div>
+    </main>
+
+    <script src="polyfills.js"></script>
+    <script src="core.js"></script>
+    <script src="components.js"></script>
+    <script src="renderers.js"></script>
+    <script src="modes.js"></script>
+    <script src="ui.js"></script>
+    <script src="confirm.js"></script>
+</body>
+</html>
